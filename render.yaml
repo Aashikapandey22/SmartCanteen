@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: smartcanteen-backend
+    env: java
+    region: oregon
+    plan: free
+    rootDir: backend
+    buildCommand: "./mvnw clean package -DskipTests"
+    startCommand: "java -jar target/smart-canteen-backend-1.0.0.jar"
+    healthCheckPath: /api/health
+    envVars:
+      - key: SPRING_JPA_HIBERNATE_DDL_AUTO
+        value: update
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: APP_CORS_ALLOWED_ORIGINS
+        value: "https://smart-canteen12.netlify.app,http://localhost:8000"
