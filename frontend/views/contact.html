@@ -1,0 +1,63 @@
+<div style="max-width: 1000px; margin: 3rem auto; padding: 0 1.5rem;">
+  <div style="text-align: center; margin-bottom: 3rem;">
+    <span style="color: var(--primary-color); font-weight: 700; font-size: 0.9rem; text-transform: uppercase;">Get in Touch</span>
+    <h1 style="font-size: 2.4rem; font-weight: 800; color: var(--secondary-color); margin-top: 0.25rem;">Contact & Feedback</h1>
+    <p style="color: var(--text-muted); max-width: 600px; margin: 0.75rem auto 0;">Have a suggestion for our menu, food quality feedback or queries? Let us know!</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 3rem; align-items: start;">
+    <div style="background: #fff; border-radius: var(--radius-lg); padding: 2.5rem; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm);">
+      <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--secondary-color); margin-bottom: 1.5rem;">Send Us a Message</h3>
+
+      <form ng-submit="sendMessage()">
+        <div class="form-group">
+          <label class="form-label">Your Name *</label>
+          <input type="text" class="form-control" placeholder="Aashika Pandey" ng-model="contact.name" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Your Email *</label>
+          <input type="email" class="form-control" placeholder="student@university.edu" ng-model="contact.email" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Subject</label>
+          <input type="text" class="form-control" placeholder="Food suggestion / Hygiene feedback" ng-model="contact.subject">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Message *</label>
+          <textarea class="form-control" rows="4" placeholder="Write your comments or questions here..." ng-model="contact.message" required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="padding: 0.85rem 1.85rem;">
+          <i class="fa-solid fa-paper-plane"></i> Send Message
+        </button>
+      </form>
+    </div>
+
+    <!-- Contact Details Card -->
+    <div>
+      <div style="background: #1e293b; color: #fff; border-radius: var(--radius-lg); padding: 2rem; margin-bottom: 1.5rem; box-shadow: var(--shadow-md);">
+        <h3 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 1.25rem; color: #fff;">Canteen Desk</h3>
+        <p style="color: #94a3b8; font-size: 0.95rem; margin-bottom: 1.25rem; line-height: 1.6;">
+          For immediate counter inquiries or lost tokens, reach our supervisor desk located at the main dining counter.
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 1rem; font-size: 0.95rem;">
+          <div><i class="fa-solid fa-location-dot" style="color: var(--primary-color); width: 24px;"></i> Central Campus Dining Hall, Ground Floor</div>
+          <div><i class="fa-solid fa-phone" style="color: var(--primary-color); width: 24px;"></i> +91 98765 43210</div>
+          <div><i class="fa-solid fa-envelope" style="color: var(--primary-color); width: 24px;"></i> canteen-support@university.edu</div>
+          <div><i class="fa-solid fa-clock" style="color: var(--primary-color); width: 24px;"></i> Mon - Sat: 8:00 AM - 7:30 PM</div>
+        </div>
+      </div>
+
+      <div style="background: #fff7ed; border: 1px solid #fed7aa; border-radius: var(--radius-lg); padding: 1.5rem;">
+        <h4 style="color: #9a3412; font-weight: 700; margin-bottom: 0.5rem;"><i class="fa-solid fa-circle-info"></i> Dietary Request Support</h4>
+        <p style="color: #c2410c; font-size: 0.88rem; line-height: 1.5;">
+          Have specific allergy requirements (nut allergies, lactose intolerance, gluten free)? Inform counter staff during pickup with your token ID.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,94 @@
+<div style="max-width: 1280px; margin: 2rem auto; padding: 0 1.5rem;">
+  
+  <!-- Header -->
+  <div style="text-align: center; margin-bottom: 2rem;">
+    <h1 style="font-size: 2.25rem; font-weight: 800; color: var(--secondary-color);">Canteen Menu</h1>
+    <p style="color: var(--text-muted); margin-top: 0.35rem;">Browse fresh meals, filter by Veg/Non-Veg, and pre-order your favorite food.</p>
+  </div>
+
+  <!-- Filter & Search Control Bar -->
+  <div class="filter-bar-container">
+    
+    <!-- VEG / NON-VEG / ALL FILTERS (Critical Feature) -->
+    <div class="diet-filters">
+      <button class="diet-pill" ng-class="{active: selectedDiet === 'ALL'}" ng-click="filterByDiet('ALL')">
+        ALL
+      </button>
+      <button class="diet-pill diet-veg" ng-class="{active: selectedDiet === 'VEG'}" ng-click="filterByDiet('VEG')">
+        <span class="indicator-icon veg"></span> VEG
+      </button>
+      <button class="diet-pill diet-nonveg" ng-class="{active: selectedDiet === 'NON_VEG'}" ng-click="filterByDiet('NON_VEG')">
+        <span class="indicator-icon non-veg"></span> NON-VEG
+      </button>
+    </div>
+
+    <!-- Search Box -->
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" placeholder="Search sandwiches, biryani, burgers..." ng-model="searchQuery" ng-change="onSearch()">
+    </div>
+
+    <!-- Category Chips -->
+    <div class="category-chips">
+      <button class="chip" ng-class="{active: selectedCategory === 'ALL'}" ng-click="filterByCategory('ALL')">All Categories</button>
+      <button class="chip" ng-repeat="cat in categories" ng-class="{active: selectedCategory === cat.name}" ng-click="filterByCategory(cat.name)">
+        {{cat.name}}
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Active Filter Status Info -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; font-size: 0.9rem; color: var(--text-muted);">
+    <div>
+      Showing <strong>{{foods.length}}</strong> food items 
+      <span ng-if="selectedDiet !== 'ALL'"> &bull; Diet: <strong>{{selectedDiet === 'VEG' ? '🟢 Pure Vegetarian' : '🔴 Non-Vegetarian'}}</strong></span>
+      <span ng-if="selectedCategory !== 'ALL'"> &bull; Category: <strong>{{selectedCategory}}</strong></span>
+    </div>
+    <div ng-if="selectedDiet !== 'ALL' || selectedCategory !== 'ALL' || searchQuery">
+      <a href="" ng-click="filterByDiet('ALL'); filterByCategory('ALL'); searchQuery=''" style="color: var(--primary-color); font-weight: 600;">Reset Filters</a>
+    </div>
+  </div>
+
+  <!-- Food Grid -->
+  <div class="food-grid" ng-if="foods.length > 0">
+    <div class="food-card" ng-repeat="food in foods" ng-click="viewFood(food.id)" style="cursor: pointer;">
+      <div class="food-card-img-wrap">
+        <img ng-src="{{food.imageUrl}}" alt="{{food.name}}" class="food-card-img">
+        
+        <!-- Veg / Non-Veg Indicator Pill -->
+        <div class="food-badge-type" ng-class="food.foodType === 'VEG' ? 'veg' : 'non-veg'">
+          <span class="indicator-icon" ng-class="food.foodType === 'VEG' ? 'veg' : 'non-veg'"></span>
+          {{food.foodType === 'VEG' ? 'VEG' : 'NON-VEG'}}
+        </div>
+
+        <!-- Availability Badge -->
+        <div class="food-badge-avail" ng-class="food.isAvailable ? 'available' : 'soldout'">
+          {{food.isAvailable ? 'Available' : 'Sold Out'}}
+        </div>
+      </div>
+
+      <div class="food-card-body">
+        <div class="food-category-label">{{food.categoryName}}</div>
+        <h3 class="food-title">{{food.name}}</h3>
+        <p class="food-desc">{{food.description}}</p>
+
+        <div class="food-card-footer">
+          <div class="food-price">₹{{food.price | number:2}}</div>
+          <button class="btn btn-primary btn-sm" ng-disabled="!food.isAvailable" ng-click="addToCart(food, $event)">
+            <i class="fa-solid fa-cart-plus"></i> Add
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div ng-if="foods.length === 0" style="text-align: center; padding: 4rem 1rem; background: #fff; border-radius: var(--radius-lg); border: 1px solid var(--border-color); margin: 2rem 0;">
+    <i class="fa-solid fa-bowl-food" style="font-size: 3.5rem; color: #cbd5e1; margin-bottom: 1rem;"></i>
+    <h3 style="font-size: 1.3rem; color: var(--secondary-color);">No food items found</h3>
+    <p style="color: var(--text-muted); margin-top: 0.5rem;">Try adjusting your Veg/Non-Veg filter or search query.</p>
+    <button class="btn btn-outline btn-sm" style="margin-top: 1.25rem;" ng-click="filterByDiet('ALL'); filterByCategory('ALL'); searchQuery=''">Clear All Filters</button>
+  </div>
+
+</div>

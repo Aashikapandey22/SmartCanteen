@@ -1,0 +1,87 @@
+<div style="max-width: 1100px; margin: 2.5rem auto; padding: 0 1.5rem;">
+  <h1 style="font-size: 2rem; font-weight: 800; color: var(--secondary-color); margin-bottom: 1.5rem;">
+    <i class="fa-solid fa-credit-card" style="color: var(--primary-color);"></i> Checkout
+  </h1>
+
+  <div class="cart-layout">
+    <!-- Pickup Details & Preferences -->
+    <div class="cart-table-wrap">
+      <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--secondary-color); margin-bottom: 1.25rem;">
+        1. Student & Pickup Schedule
+      </h3>
+
+      <div style="background: #f8fafc; padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 1.5rem;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div>
+            <small style="color: var(--text-muted); display: block;">Student Name</small>
+            <strong style="color: var(--secondary-color);">{{user.fullName}}</strong>
+          </div>
+          <div>
+            <small style="color: var(--text-muted); display: block;">Email</small>
+            <strong style="color: var(--secondary-color);">{{user.email}}</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pickup Time Selection (Required Feature) -->
+      <div class="form-group">
+        <label class="form-label"><i class="fa-solid fa-clock" style="color: var(--primary-color);"></i> Select Pickup Time Slot *</label>
+        <select class="form-control" ng-model="orderForm.pickupTime" required>
+          <option ng-repeat="slot in pickupTimeSlots" value="{{slot}}">{{slot}}</option>
+        </select>
+        <small style="color: var(--text-muted); display: block; margin-top: 4px;">Choose when you will arrive at the canteen counter to collect your food.</small>
+      </div>
+
+      <div class="form-group" style="margin-top: 1.25rem;">
+        <label class="form-label"><i class="fa-solid fa-pencil"></i> Special Kitchen Instructions (Optional)</label>
+        <textarea class="form-control" rows="3" placeholder="e.g. Extra napkins, less spicy, separate packing..." ng-model="orderForm.specialInstructions"></textarea>
+      </div>
+
+      <div style="background: #fff7ed; border-left: 4px solid var(--primary-color); padding: 1rem; border-radius: 4px; margin-top: 1.5rem;">
+        <strong style="color: #9a3412; font-size: 0.9rem;">Mock Order Demo Note:</strong>
+        <p style="font-size: 0.84rem; color: #c2410c; margin-top: 2px;">
+          This is a frontend demonstration. No actual payment deduction occurs. Clicking 'Place Order' generates an order token and starts the tracking timeline.
+        </p>
+      </div>
+    </div>
+
+    <!-- Order Review Summary -->
+    <div class="summary-card">
+      <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--secondary-color); margin-bottom: 1.25rem;">Review Order Items</h3>
+
+      <div style="max-height: 240px; overflow-y: auto; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+        <div ng-repeat="item in cart.getItems()" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span class="indicator-icon" ng-class="item.foodItem.foodType === 'VEG' ? 'veg' : 'non-veg'"></span>
+              <span style="font-weight: 600; font-size: 0.9rem;">{{item.foodItem.name}}</span>
+            </div>
+            <small style="color: var(--text-muted);">Qty: {{item.quantity}} x ₹{{item.foodItem.price}}</small>
+          </div>
+          <strong style="font-size: 0.95rem; color: var(--secondary-color);">₹{{item.subtotal | number:2}}</strong>
+        </div>
+      </div>
+
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <strong>₹{{cart.getSubtotal() | number:2}}</strong>
+      </div>
+      <div class="summary-row">
+        <span>GST (5%)</span>
+        <strong>₹{{cart.getTax() | number:2}}</strong>
+      </div>
+      <div class="summary-row total">
+        <span>Grand Total</span>
+        <span style="color: var(--primary-color);">₹{{cart.getTotal() | number:2}}</span>
+      </div>
+
+      <button class="btn btn-primary" style="width: 100%; padding: 0.95rem; margin-top: 1.5rem; font-size: 1.05rem;" ng-click="placeOrder()">
+        <i class="fa-solid fa-circle-check"></i> Place Order Now
+      </button>
+
+      <a href="#/cart" class="btn btn-outline btn-sm" style="width: 100%; margin-top: 0.75rem; border: none; color: var(--text-muted);">
+        Modify Cart Items
+      </a>
+    </div>
+  </div>
+</div>

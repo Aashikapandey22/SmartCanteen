@@ -1,0 +1,120 @@
+<div>
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-container">
+      <div>
+        <span class="hero-tagline"><i class="fa-solid fa-bolt"></i> Fast Campus Dining</span>
+        <h1 class="hero-title">Delicious Food, <span>Quick Pickup!</span></h1>
+        <p class="hero-desc">Skip long canteen queues. Browse live menus with dedicated 🟢 Veg and 🔴 Non-Veg options, order ahead, and pick up your hot meal on your schedule.</p>
+        <div class="hero-cta">
+          <a href="#/menu" class="btn btn-primary" style="padding: 0.85rem 1.85rem; font-size: 1.05rem;">
+            <i class="fa-solid fa-utensils"></i> Explore Menu
+          </a>
+          <a href="#/student/register" class="btn btn-outline" style="border-color: #fff; color: #fff;">
+            Register Student
+          </a>
+        </div>
+      </div>
+      <div class="hero-image-wrap">
+        <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=700&auto=format&fit=crop&q=70" alt="Delicious Food" class="hero-img">
+      </div>
+    </div>
+  </section>
+
+  <!-- Special Offers Banner -->
+  <section style="background: #fff; padding: 2.5rem 1.5rem; border-bottom: 1px solid var(--border-color);">
+    <div style="max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+      <div style="background: #fff7ed; border: 1px solid #fed7aa; border-radius: var(--radius-md); padding: 1.25rem; display: flex; align-items: center; gap: 1rem;">
+        <div style="width: 48px; height: 48px; border-radius: 50%; background: var(--primary-color); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+          <i class="fa-solid fa-percent"></i>
+        </div>
+        <div>
+          <h4 style="font-weight: 700; color: #9a3412;">Student Meal Deal</h4>
+          <p style="font-size: 0.85rem; color: #c2410c;">Get 10% off on all Combo items during Lunch hours!</p>
+        </div>
+      </div>
+
+      <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--radius-md); padding: 1.25rem; display: flex; align-items: center; gap: 1rem;">
+        <div style="width: 48px; height: 48px; border-radius: 50%; background: var(--veg-color); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+          <i class="fa-solid fa-seedling"></i>
+        </div>
+        <div>
+          <h4 style="font-weight: 700; color: #166534;">100% Pure Veg Kitchen Area</h4>
+          <p style="font-size: 0.85rem; color: #15803d;">Cooked with separate utensils and strict quality checks.</p>
+        </div>
+      </div>
+
+      <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius-md); padding: 1.25rem; display: flex; align-items: center; gap: 1rem;">
+        <div style="width: 48px; height: 48px; border-radius: 50%; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+          <i class="fa-solid fa-stopwatch"></i>
+        </div>
+        <div>
+          <h4 style="font-weight: 700; color: #1e40af;">Express Pickup Counters</h4>
+          <p style="font-size: 0.85rem; color: #1d4ed8;">Show order token and collect your packaged meal in 60s.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Popular Food Items Section -->
+  <section style="max-width: 1280px; margin: 3.5rem auto; padding: 0 1.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem;">
+      <div>
+        <span style="color: var(--primary-color); font-weight: 700; font-size: 0.85rem; text-transform: uppercase;">Campus Favorites</span>
+        <h2 style="font-size: 2rem; font-weight: 800; color: var(--secondary-color);">Popular Food Items</h2>
+      </div>
+      <a href="#/menu" class="btn btn-outline btn-sm">View Full Menu <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+
+    <div class="food-grid">
+      <div class="food-card" ng-repeat="food in popularFoods" ng-click="viewFood(food.id)" style="cursor: pointer;">
+        <div class="food-card-img-wrap">
+          <img ng-src="{{food.imageUrl}}" alt="{{food.name}}" class="food-card-img">
+          
+          <!-- Veg / Non-Veg Indicator -->
+          <div class="food-badge-type" ng-class="food.foodType === 'VEG' ? 'veg' : 'non-veg'">
+            <span class="indicator-icon" ng-class="food.foodType === 'VEG' ? 'veg' : 'non-veg'"></span>
+            {{food.foodType === 'VEG' ? 'VEG' : 'NON-VEG'}}
+          </div>
+
+          <div class="food-badge-avail" ng-class="food.isAvailable ? 'available' : 'soldout'">
+            {{food.isAvailable ? 'Available' : 'Sold Out'}}
+          </div>
+        </div>
+
+        <div class="food-card-body">
+          <div class="food-category-label">{{food.categoryName}}</div>
+          <h3 class="food-title">{{food.name}}</h3>
+          <p class="food-desc">{{food.description}}</p>
+
+          <div class="food-card-footer">
+            <div class="food-price">₹{{food.price | number:2}}</div>
+            <button class="btn btn-primary btn-sm" ng-disabled="!food.isAvailable" ng-click="addToCart(food, $event)">
+              <i class="fa-solid fa-plus"></i> Add
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section Preview -->
+  <section style="background: #ffffff; padding: 4.5rem 1.5rem; border-top: 1px solid var(--border-color);">
+    <div style="max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center;">
+      <div>
+        <span style="color: var(--primary-color); font-weight: 700; font-size: 0.88rem; text-transform: uppercase;">About The Canteen</span>
+        <h2 style="font-size: 2.2rem; font-weight: 800; color: var(--secondary-color); margin: 0.5rem 0 1.25rem;">Revolutionizing Student Dining</h2>
+        <p style="color: var(--text-muted); line-height: 1.7; margin-bottom: 1.25rem;">
+          Our Smart Canteen System connects students, faculty, and canteen staff seamlessly. By digitizing ordering, payment estimation, and kitchen preparation schedules, we eliminate crowded queues and ensure hot, nutritious food is served on time.
+        </p>
+        <p style="color: var(--text-muted); line-height: 1.7; margin-bottom: 1.5rem;">
+          With designated culinary lines for <strong>Vegetarian 🟢</strong> and <strong>Non-Vegetarian 🔴</strong> preparations, hygiene and dietary integrity are top priorities for all students.
+        </p>
+        <a href="#/about" class="btn btn-secondary">Learn More About Us</a>
+      </div>
+      <div>
+        <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=700&auto=format&fit=crop&q=70" alt="Canteen Dining" style="width: 100%; border-radius: var(--radius-lg); box-shadow: var(--shadow-md);">
+      </div>
+    </div>
+  </section>
+</div>

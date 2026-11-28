@@ -1,0 +1,214 @@
+<div class="dashboard-layout">
+  
+  <!-- Staff Sidebar -->
+  <aside class="sidebar">
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <div style="width: 64px; height: 64px; border-radius: 50%; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 0.75rem;">
+        <i class="fa-solid fa-kitchen-set"></i>
+      </div>
+      <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--secondary-color);">{{user.fullName}}</h3>
+      <small style="color: var(--text-muted);">Canteen Kitchen Staff</small>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li>
+        <a href="" ng-class="{active: activeTab === 'incoming'}" ng-click="setTab('incoming')">
+          <i class="fa-solid fa-bell"></i> Incoming Orders
+          <span style="margin-left: auto; background: var(--primary-color); color: #fff; font-size: 0.72rem; padding: 2px 8px; border-radius: 10px;" ng-if="incomingOrders.length > 0">{{incomingOrders.length}}</span>
+        </a>
+      </li>
+      <li>
+        <a href="" ng-class="{active: activeTab === 'preparing'}" ng-click="setTab('preparing')">
+          <i class="fa-solid fa-fire"></i> Preparing Orders
+          <span style="margin-left: auto; background: #0284c7; color: #fff; font-size: 0.72rem; padding: 2px 8px; border-radius: 10px;" ng-if="preparingOrders.length > 0">{{preparingOrders.length}}</span>
+        </a>
+      </li>
+      <li>
+        <a href="" ng-class="{active: activeTab === 'completed'}" ng-click="setTab('completed')">
+          <i class="fa-solid fa-circle-check"></i> Completed Orders
+        </a>
+      </li>
+      <li>
+        <a href="" ng-class="{active: activeTab === 'inventory'}" ng-click="setTab('inventory')">
+          <i class="fa-solid fa-boxes-stacked"></i> Manage Food Stock
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- Staff Main Content -->
+  <main class="dashboard-main">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+      <div>
+        <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--secondary-color);">Canteen Kitchen & Counter Panel</h1>
+        <p style="color: var(--text-muted);">Manage real-time food orders and update preparation status for student pickup.</p>
+      </div>
+
+      <div style="display: flex; gap: 0.5rem;">
+        <button class="btn btn-outline btn-sm" ng-click="setTab('incoming')" ng-class="{'btn-primary': activeTab === 'incoming'}">Incoming</button>
+        <button class="btn btn-outline btn-sm" ng-click="setTab('preparing')" ng-class="{'btn-primary': activeTab === 'preparing'}">In Prep</button>
+        <button class="btn btn-outline btn-sm" ng-click="setTab('completed')" ng-class="{'btn-primary': activeTab === 'completed'}">Completed</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: Incoming Orders -->
+    <div ng-if="activeTab === 'incoming'">
+      <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--secondary-color); margin-bottom: 1rem;">
+        Incoming Pending Orders ({{incomingOrders.length}})
+      </h3>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem;" ng-if="incomingOrders.length > 0">
+        <div style="background: #fff; border-radius: var(--radius-lg); padding: 1.5rem; border: 2px solid #fed7aa; box-shadow: var(--shadow-sm);" ng-repeat="order in incomingOrders">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; margin-bottom: 1rem;">
+            <div>
+              <strong style="font-size: 1.15rem; color: var(--primary-color);">{{order.orderNumber}}</strong>
+              <small style="display: block; color: var(--text-muted);">Student: {{order.studentName}}</small>
+            </div>
+            <span style="font-size: 0.75rem; font-weight: 800; background: #fff7ed; color: #ea580c; padding: 3px 8px; border-radius: 4px;">PENDING</span>
+          </div>
+
+          <div style="margin-bottom: 1rem;">
+            <small style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">Ordered Items:</small>
+            <ul style="list-style: none; margin-top: 4px;">
+              <li ng-repeat="item in order.items" style="font-size: 0.92rem; padding: 2px 0;">
+                &bull; <strong>{{item.quantity}}x</strong> {{item.foodName}}
+              </li>
+            </ul>
+          </div>
+
+          <div style="background: #f8fafc; padding: 0.65rem 0.85rem; border-radius: var(--radius-sm); font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+            <i class="fa-solid fa-clock"></i> Target Pickup: <strong>{{order.pickupTime}}</strong>
+            <div ng-if="order.specialInstructions" style="color: #9a3412; margin-top: 4px;">
+              <i class="fa-solid fa-comment-dots"></i> <em>"{{order.specialInstructions}}"</em>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 0.5rem;">
+            <button class="btn btn-primary btn-sm" style="flex: 1;" ng-click="updateStatus(order, 'PREPARING')">
+              <i class="fa-solid fa-fire"></i> Start Preparing
+            </button>
+            <button class="btn btn-outline btn-sm" style="color: #ef4444; border-color: #ef4444;" ng-click="updateStatus(order, 'CANCELLED')">
+              Reject
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div ng-if="incomingOrders.length === 0" style="background: #fff; padding: 3rem; text-align: center; border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
+        <i class="fa-solid fa-mug-hot" style="font-size: 3rem; color: #cbd5e1; margin-bottom: 1rem;"></i>
+        <p style="color: var(--text-muted);">No incoming pending orders at the moment.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: Preparing Orders -->
+    <div ng-if="activeTab === 'preparing'">
+      <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--secondary-color); margin-bottom: 1rem;">
+        Currently In Preparation ({{preparingOrders.length}})
+      </h3>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem;" ng-if="preparingOrders.length > 0">
+        <div style="background: #fff; border-radius: var(--radius-lg); padding: 1.5rem; border: 2px solid #bae6fd; box-shadow: var(--shadow-sm);" ng-repeat="order in preparingOrders">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; margin-bottom: 1rem;">
+            <div>
+              <strong style="font-size: 1.15rem; color: #0284c7;">{{order.orderNumber}}</strong>
+              <small style="display: block; color: var(--text-muted);">Student: {{order.studentName}}</small>
+            </div>
+            <span style="font-size: 0.75rem; font-weight: 800; background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 4px;">PREPARING</span>
+          </div>
+
+          <div style="margin-bottom: 1rem;">
+            <ul style="list-style: none;">
+              <li ng-repeat="item in order.items" style="font-size: 0.92rem; padding: 2px 0;">
+                &bull; <strong>{{item.quantity}}x</strong> {{item.foodName}}
+              </li>
+            </ul>
+          </div>
+
+          <div style="display: flex; gap: 0.5rem;">
+            <button class="btn btn-success btn-sm" style="flex: 1;" ng-click="updateStatus(order, 'READY_FOR_PICKUP')">
+              <i class="fa-solid fa-box-archive"></i> Ready for Pickup
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div ng-if="preparingOrders.length === 0" style="background: #fff; padding: 3rem; text-align: center; border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
+        <p style="color: var(--text-muted);">No orders in preparation right now.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: Completed Orders -->
+    <div ng-if="activeTab === 'completed'">
+      <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--secondary-color); margin-bottom: 1rem;">
+        Completed History ({{completedOrders.length}})
+      </h3>
+
+      <table class="custom-table" ng-if="completedOrders.length > 0">
+        <thead>
+          <tr>
+            <th>Order Token</th>
+            <th>Student</th>
+            <th>Items</th>
+            <th>Amount</th>
+            <th>Time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="order in completedOrders">
+            <td><strong>{{order.orderNumber}}</strong></td>
+            <td>{{order.studentName}}</td>
+            <td><span ng-repeat="i in order.items">{{i.foodName}} ({{i.quantity}})<span ng-if="!$last">, </span></span></td>
+            <td>₹{{order.totalAmount | number:2}}</td>
+            <td>{{order.orderDate | date:'shortTime'}}</td>
+            <td><span class="food-badge-avail available">COMPLETED</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TAB 4: Manage Food Stock / Availability -->
+    <div ng-if="activeTab === 'inventory'">
+      <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--secondary-color); margin-bottom: 1rem;">
+        Live Food Item Stock Toggle
+      </h3>
+
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>Food Name</th>
+            <th>Type</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Current Availability</th>
+            <th>Toggle Availability</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="food in foodsList">
+            <td>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="indicator-icon" ng-class="food.foodType === 'VEG' ? 'veg' : 'non-veg'"></span>
+                <strong>{{food.name}}</strong>
+              </div>
+            </td>
+            <td><span style="font-weight: 700; font-size: 0.8rem;" ng-class="food.foodType === 'VEG' ? 'text-success' : 'text-danger'">{{food.foodType}}</span></td>
+            <td>{{food.categoryName}}</td>
+            <td>₹{{food.price | number:2}}</td>
+            <td>
+              <span class="food-badge-avail" ng-class="food.isAvailable ? 'available' : 'soldout'">
+                {{food.isAvailable ? 'In Stock' : 'Out of Stock'}}
+              </span>
+            </td>
+            <td>
+              <button class="btn btn-sm" ng-class="food.isAvailable ? 'btn-danger' : 'btn-success'" ng-click="toggleAvailability(food)">
+                {{food.isAvailable ? 'Mark Sold Out' : 'Mark Available'}}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+</div>

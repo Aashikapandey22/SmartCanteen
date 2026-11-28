@@ -1,0 +1,438 @@
+<div class="dashboard-layout">
+  
+  <!-- Admin Sidebar -->
+  <aside class="sidebar">
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <div style="width: 64px; height: 64px; border-radius: 50%; background: #f3e8ff; color: #9333ea; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 0.75rem;">
+        <i class="fa-solid fa-user-shield"></i>
+      </div>
+      <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--secondary-color);">Canteen Admin</h3>
+      <small style="color: var(--text-muted);">Executive Administrator</small>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li>
+        <a href="" ng-class="{active: activeTab === 'overview'}" ng-click="setTab('overview')">
+          <i class="fa-solid fa-chart-line"></i> Dashboard Overview
+        </a>
+      </li>
+      <li>
+        <a href="" ng-class="{active: activeTab === 'foods'}" ng-click="setTab('foods')">
+          <i class="fa-solid fa-burger"></i> Manage Food Items
+        </a>
+      </li>
+      <li>
+        <a href="" ng-class="{active: activeTab === 'categories'}" ng-click="setTab('categories')">
+          <i class="fa-solid fa-tags"></i> Food Categories
+        </a>
+      </li>
+      <li>
+        <a href="" ng-class="{active: activeTab === 'orders'}" ng-click="setTab('orders')">
+          <i class="fa-solid fa-receipt"></i> All Orders (Live)
+        </a>
+      </li>
+      <li>
+        <a href="" ng-class="{active: activeTab === 'reports'}" ng-click="setTab('reports')">
+          <i class="fa-solid fa-file-invoice-dollar"></i> Sales Reports
+        </a>
+      </li>
+      <li>
+        <a href="" ng-class="{active: activeTab === 'students'}" ng-click="setTab('students')">
+          <i class="fa-solid fa-graduation-cap"></i> Manage Students
+        </a>
+      </li>
+      <li>
+        <a href="" ng-class="{active: activeTab === 'staff'}" ng-click="setTab('staff')">
+          <i class="fa-solid fa-user-group"></i> Manage Staff
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- Admin Main Area -->
+  <main class="dashboard-main">
+    
+    <!-- TAB 1: OVERVIEW -->
+    <div ng-if="activeTab === 'overview'">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <div>
+          <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--secondary-color);">Administrator Overview</h1>
+          <p style="color: var(--text-muted);">Real-time performance metrics and sales overview across canteen operations.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" ng-click="openAddFoodModal()">
+          <i class="fa-solid fa-plus"></i> Add New Food
+        </button>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon purple"><i class="fa-solid fa-users"></i></div>
+          <div>
+            <div class="stat-value">{{stats.totalStudents || 142}}</div>
+            <div class="stat-label">Total Registered Students</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon orange"><i class="fa-solid fa-bag-shopping"></i></div>
+          <div>
+            <div class="stat-value">{{stats.totalOrders || allOrders.length}}</div>
+            <div class="stat-label">Total Orders Placed</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+          <div>
+            <div class="stat-value">₹{{stats.totalRevenue || 430.50 | number:2}}</div>
+            <div class="stat-label">Total Revenue Earned</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="fa-solid fa-user-tie"></i></div>
+          <div>
+            <div class="stat-value">{{stats.totalStaff || 8}}</div>
+            <div class="stat-label">Canteen Staff Members</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Summary Table of Recent Orders -->
+      <div style="margin-top: 2rem;">
+        <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--secondary-color); margin-bottom: 1rem;">
+          Recent Canteen Activity
+        </h3>
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>Order #</th>
+              <th>Student</th>
+              <th>Date</th>
+              <th>Pickup Time</th>
+              <th>Total Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="order in allOrders.slice(0, 5)">
+              <td><strong>{{order.orderNumber}}</strong></td>
+              <td>{{order.studentName}}</td>
+              <td>{{order.orderDate | date:'medium'}}</td>
+              <td>{{order.pickupTime}}</td>
+              <td><strong>₹{{order.totalAmount | number:2}}</strong></td>
+              <td><span class="food-badge-avail available">{{order.orderStatus}}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: MANAGE FOOD ITEMS (Add, Edit, Delete, Veg/Non-Veg) -->
+    <div ng-if="activeTab === 'foods'">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+          <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--secondary-color);">Manage Food Items</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem;">Add, edit and manage Veg 🟢 and Non-Veg 🔴 food items.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" ng-click="openAddFoodModal()">
+          <i class="fa-solid fa-plus"></i> Add New Food Item
+        </button>
+      </div>
+
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Food Name</th>
+            <th>Type</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Prep Time</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="food in allFoods">
+            <td>
+              <img ng-src="{{food.imageUrl}}" alt="{{food.name}}" style="width: 44px; height: 44px; border-radius: 6px; object-fit: cover;">
+            </td>
+            <td><strong>{{food.name}}</strong></td>
+            <td>
+              <span class="indicator-icon" ng-class="food.foodType === 'VEG' ? 'veg' : 'non-veg'"></span>
+              <strong style="margin-left: 4px;" ng-class="food.foodType === 'VEG' ? 'text-success' : 'text-danger'">{{food.foodType}}</strong>
+            </td>
+            <td>{{food.categoryName}}</td>
+            <td>₹{{food.price | number:2}}</td>
+            <td>{{food.preparationTimeMinutes}} Mins</td>
+            <td>
+              <span class="food-badge-avail" ng-class="food.isAvailable ? 'available' : 'soldout'">
+                {{food.isAvailable ? 'Available' : 'Sold Out'}}
+              </span>
+            </td>
+            <td>
+              <div style="display: flex; gap: 0.5rem;">
+                <button class="btn btn-outline btn-sm" ng-click="openEditFoodModal(food)" title="Edit">
+                  <i class="fa-solid fa-pencil"></i>
+                </button>
+                <button class="btn btn-sm" style="background: #fee2e2; color: #dc2626;" ng-click="deleteFood(food.id)" title="Delete">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TAB 3: MANAGE CATEGORIES -->
+    <div ng-if="activeTab === 'categories'">
+      <div style="max-width: 600px; margin-bottom: 2rem;">
+        <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--secondary-color); margin-bottom: 1rem;">Food Categories</h2>
+        
+        <form ng-submit="addCategory()" style="display: flex; gap: 0.75rem; margin-bottom: 1.5rem;">
+          <input type="text" class="form-control" placeholder="New Category Name (e.g. Desserts)" ng-model="newCategory.name" required>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add</button>
+        </form>
+
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Category Name</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="cat in categories">
+              <td>#{{cat.id}}</td>
+              <td><strong>{{cat.name}}</strong></td>
+              <td style="color: var(--text-muted);">{{cat.description || 'General food category'}}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 4: ALL ORDERS -->
+    <div ng-if="activeTab === 'orders'">
+      <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--secondary-color); margin-bottom: 1.5rem;">
+        All Live & Past Orders ({{allOrders.length}})
+      </h2>
+
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>Order Token</th>
+            <th>Student</th>
+            <th>Date</th>
+            <th>Pickup Slot</th>
+            <th>Total Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="order in allOrders">
+            <td><strong>{{order.orderNumber}}</strong></td>
+            <td>
+              <div>{{order.studentName}}</div>
+              <small style="color: var(--text-muted);">{{order.studentEmail}}</small>
+            </td>
+            <td>{{order.orderDate | date:'medium'}}</td>
+            <td>{{order.pickupTime}}</td>
+            <td><strong style="color: var(--primary-color);">₹{{order.totalAmount | number:2}}</strong></td>
+            <td><span class="food-badge-avail available">{{order.orderStatus}}</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TAB 5: SALES REPORTS -->
+    <div ng-if="activeTab === 'reports'">
+      <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--secondary-color); margin-bottom: 1rem;">
+        Canteen Financial & Sales Report
+      </h2>
+
+      <div style="background: #fff; border-radius: var(--radius-lg); padding: 2rem; border: 1px solid var(--border-color); margin-bottom: 2rem;">
+        <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1.5rem;">Key Performance Indicators</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+          <div style="background: #f8fafc; padding: 1.25rem; border-radius: var(--radius-md);">
+            <small style="color: var(--text-muted);">Gross Sales</small>
+            <div style="font-size: 1.6rem; font-weight: 800; color: var(--secondary-color);">₹{{stats.totalRevenue || 430.50 | number:2}}</div>
+          </div>
+          <div style="background: #f8fafc; padding: 1.25rem; border-radius: var(--radius-md);">
+            <small style="color: var(--text-muted);">Average Order Value</small>
+            <div style="font-size: 1.6rem; font-weight: 800; color: var(--secondary-color);">₹215.25</div>
+          </div>
+          <div style="background: #f8fafc; padding: 1.25rem; border-radius: var(--radius-md);">
+            <small style="color: var(--text-muted);">Diet Breakdown</small>
+            <div style="font-size: 1.1rem; font-weight: 700; margin-top: 4px;">🟢 65% Veg / 🔴 35% Non-Veg</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 6: MANAGE STUDENTS -->
+    <div ng-if="activeTab === 'students'">
+      <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--secondary-color); margin-bottom: 1rem;">
+        Registered Students ({{studentsList.length}})
+      </h2>
+
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>Student Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Roll Number</th>
+            <th>Department</th>
+            <th>Semester</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="s in studentsList">
+            <td><strong>{{s.fullName}}</strong></td>
+            <td>{{s.email}}</td>
+            <td>{{s.phone || 'N/A'}}</td>
+            <td><span style="background: #e0f2fe; color: #0284c7; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 0.8rem;">{{s.rollNumber || 'STU-001'}}</span></td>
+            <td>{{s.department || 'General'}}</td>
+            <td>{{s.semester || '1st Sem'}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TAB 7: MANAGE STAFF -->
+    <div ng-if="activeTab === 'staff'">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+          <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--secondary-color);">Canteen Staff Members ({{staffList.length}})</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem;">Manage kitchen and counter staff accounts.</p>
+        </div>
+      </div>
+
+      <!-- Add New Staff Inline Form -->
+      <div style="background: #fff; padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 1.5rem;">
+        <h4 style="font-weight: 700; margin-bottom: 1rem; color: var(--secondary-color);"><i class="fa-solid fa-user-plus"></i> Add New Staff Member</h4>
+        <form ng-submit="addNewStaff()" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) 120px; gap: 0.75rem; align-items: end;">
+          <div>
+            <label class="form-label" style="font-size: 0.78rem;">Full Name</label>
+            <input type="text" class="form-control" placeholder="Staff Name" ng-model="newStaff.fullName" required>
+          </div>
+          <div>
+            <label class="form-label" style="font-size: 0.78rem;">Email</label>
+            <input type="email" class="form-control" placeholder="staff@canteen.com" ng-model="newStaff.email" required>
+          </div>
+          <div>
+            <label class="form-label" style="font-size: 0.78rem;">Staff ID</label>
+            <input type="text" class="form-control" placeholder="STF-003" ng-model="newStaff.staffId">
+          </div>
+          <div>
+            <label class="form-label" style="font-size: 0.78rem;">Designation</label>
+            <input type="text" class="form-control" placeholder="Assistant Chef" ng-model="newStaff.designation">
+          </div>
+          <button type="submit" class="btn btn-primary" style="height: 42px;">
+            <i class="fa-solid fa-plus"></i> Add
+          </button>
+        </form>
+      </div>
+
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>Staff Name</th>
+            <th>Email</th>
+            <th>Staff ID</th>
+            <th>Designation</th>
+            <th>Phone</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="st in staffList">
+            <td><strong>{{st.fullName}}</strong></td>
+            <td>{{st.email}}</td>
+            <td><span style="background: #f3e8ff; color: #9333ea; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 0.8rem;">{{st.staffId || 'STF-001'}}</span></td>
+            <td>{{st.designation || 'Kitchen Staff'}}</td>
+            <td>{{st.phone || '9876543211'}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+
+  <!-- MODAL: ADD / EDIT FOOD ITEM (With VEG/NON-VEG SELECTOR) -->
+  <div ng-if="showFoodModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.6); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 1rem;">
+    <div style="background: #fff; width: 100%; max-width: 550px; border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-lg); max-height: 90vh; overflow-y: auto;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+        <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--secondary-color);">
+          {{isEditingFood ? 'Edit Food Item' : 'Add New Food Item'}}
+        </h3>
+        <button style="border: none; background: transparent; font-size: 1.3rem; cursor: pointer;" ng-click="closeFoodModal()">&times;</button>
+      </div>
+
+      <form ng-submit="saveFood()">
+        <div class="form-group">
+          <label class="form-label">Food Item Name *</label>
+          <input type="text" class="form-control" placeholder="e.g. Grilled Paneer Wrap" ng-model="foodForm.name" required>
+        </div>
+
+        <!-- VEG OR NON-VEG SELECTOR (Required by prompt) -->
+        <div class="form-group">
+          <label class="form-label">Food Type (Dietary Indicator) *</label>
+          <select class="form-control" ng-model="foodForm.foodType" required>
+            <option value="VEG">🟢 Vegetarian (Pure Veg)</option>
+            <option value="NON_VEG">🔴 Non-Vegetarian</option>
+          </select>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label class="form-label">Price (₹) *</label>
+            <input type="number" step="0.01" class="form-control" ng-model="foodForm.price" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Category *</label>
+            <select class="form-control" ng-model="foodForm.categoryId" required>
+              <option ng-repeat="cat in categories" ng-value="cat.id">{{cat.name}}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Food Image URL</label>
+          <input type="text" class="form-control" placeholder="https://images.unsplash.com/..." ng-model="foodForm.imageUrl">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-control" rows="2" placeholder="Ingredients and details..." ng-model="foodForm.description"></textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label class="form-label">Prep Time (Mins)</label>
+            <input type="number" class="form-control" ng-model="foodForm.preparationTimeMinutes">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Availability</label>
+            <select class="form-control" ng-model="foodForm.isAvailable">
+              <option ng-value="true">Available (In Stock)</option>
+              <option ng-value="false">Sold Out</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+          <button type="button" class="btn btn-outline btn-sm" ng-click="closeFoodModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Food Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,57 @@
+<div style="max-width: 1000px; margin: 3rem auto; padding: 0 1.5rem;">
+  <a href="#/menu" class="btn btn-outline btn-sm" style="margin-bottom: 1.5rem;">
+    <i class="fa-solid fa-arrow-left"></i> Back to Menu
+  </a>
+
+  <div style="background: #fff; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); border: 1px solid var(--border-color); display: grid; grid-template-columns: 1fr 1fr;">
+    <div style="height: 100%; min-height: 380px;">
+      <img ng-src="{{food.imageUrl}}" alt="{{food.name}}" style="width: 100%; height: 100%; object-fit: cover;">
+    </div>
+
+    <div style="padding: 2.5rem; display: flex; flex-direction: column;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
+        <span class="food-badge-type" ng-class="food.foodType === 'VEG' ? 'veg' : 'non-veg'" style="position: static;">
+          <span class="indicator-icon" ng-class="food.foodType === 'VEG' ? 'veg' : 'non-veg'"></span>
+          {{food.foodType === 'VEG' ? '100% PURE VEG' : 'NON-VEGETARIAN'}}
+        </span>
+        <span style="font-size: 0.82rem; font-weight: 700; color: #16a34a; background: #dcfce7; padding: 4px 10px; border-radius: var(--radius-full);">
+          {{food.isAvailable ? 'In Stock' : 'Out of Stock'}}
+        </span>
+      </div>
+
+      <div class="food-category-label" style="font-size: 0.85rem;">{{food.categoryName}}</div>
+      <h1 style="font-size: 2rem; font-weight: 800; color: var(--secondary-color); margin-bottom: 1rem;">{{food.name}}</h1>
+      <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 1.5rem; flex-grow: 1;">{{food.description}}</p>
+
+      <div style="display: flex; gap: 1.5rem; background: #f8fafc; padding: 1rem 1.25rem; border-radius: var(--radius-md); margin-bottom: 1.75rem;">
+        <div>
+          <small style="color: var(--text-muted); display: block; font-size: 0.75rem;">Estimated Prep Time</small>
+          <strong style="color: var(--secondary-color);"><i class="fa-solid fa-clock"></i> {{food.preparationTimeMinutes}} Mins</strong>
+        </div>
+        <div>
+          <small style="color: var(--text-muted); display: block; font-size: 0.75rem;">Quality Rating</small>
+          <strong style="color: #eab308;"><i class="fa-solid fa-star"></i> 4.8 / 5.0</strong>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+        <div>
+          <small style="color: var(--text-muted); display: block;">Item Price</small>
+          <div class="food-price">₹{{food.price | number:2}}</div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <div class="qty-counter">
+            <button class="qty-btn" ng-click="decrement()">-</button>
+            <input type="text" class="qty-input" ng-model="quantity" readonly>
+            <button class="qty-btn" ng-click="increment()">+</button>
+          </div>
+
+          <button class="btn btn-primary" ng-disabled="!food.isAvailable" ng-click="addToCart()">
+            <i class="fa-solid fa-cart-plus"></i> Add to Cart
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

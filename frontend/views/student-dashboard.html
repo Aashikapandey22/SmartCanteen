@@ -1,0 +1,144 @@
+<div class="dashboard-layout">
+  
+  <!-- Student Sidebar -->
+  <aside class="sidebar">
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <div style="width: 70px; height: 70px; border-radius: 50%; background: var(--primary-light); color: var(--primary-color); display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 0.75rem;">
+        <i class="fa-solid fa-graduation-cap"></i>
+      </div>
+      <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--secondary-color);">{{user.fullName}}</h3>
+      <small style="color: var(--text-muted); font-size: 0.8rem;">Roll: {{user.rollNumber || 'STU-2024-889'}}</small>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li><a href="#/student/dashboard" class="active"><i class="fa-solid fa-gauge"></i> Dashboard</a></li>
+      <li><a href="#/menu"><i class="fa-solid fa-utensils"></i> Food Menu</a></li>
+      <li><a href="#/my-orders"><i class="fa-solid fa-clock-rotate-left"></i> My Orders</a></li>
+      <li><a href="#/cart"><i class="fa-solid fa-cart-shopping"></i> My Cart</a></li>
+      <li><a href="#/student/profile"><i class="fa-solid fa-user-pen"></i> Student Profile</a></li>
+    </ul>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="dashboard-main">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+      <div>
+        <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--secondary-color);">
+          Welcome back, {{user.fullName.split(' ')[0]}}! 👋
+        </h1>
+        <p style="color: var(--text-muted); margin-top: 0.25rem;">Hungry? Pre-order your favorite meal now.</p>
+      </div>
+
+      <a href="#/menu" class="btn btn-primary">
+        <i class="fa-solid fa-plus"></i> Quick Order Food
+      </a>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon orange"><i class="fa-solid fa-receipt"></i></div>
+        <div>
+          <div class="stat-value">{{totalOrdersCount}}</div>
+          <div class="stat-label">Total Orders Placed</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="fa-solid fa-fire-burner"></i></div>
+        <div>
+          <div class="stat-value">{{activeOrdersCount}}</div>
+          <div class="stat-label">Active Orders</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="fa-solid fa-utensils"></i></div>
+        <div>
+          <div class="stat-value">17</div>
+          <div class="stat-label">Available Menu Items</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Orders Section -->
+    <div style="margin-bottom: 2.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--secondary-color);">Recent Orders</h3>
+        <a href="#/my-orders" style="color: var(--primary-color); font-weight: 600; font-size: 0.9rem;">View All Orders &rarr;</a>
+      </div>
+
+      <table class="custom-table" ng-if="recentOrders.length > 0">
+        <thead>
+          <tr>
+            <th>Order Token</th>
+            <th>Date</th>
+            <th>Items</th>
+            <th>Total Amount</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="order in recentOrders.slice(0, 4)">
+            <td><strong>{{order.orderNumber}}</strong></td>
+            <td>{{order.orderDate | date:'short'}}</td>
+            <td>
+              <span ng-repeat="item in order.items">{{item.foodName}} ({{item.quantity}})<span ng-if="!$last">, </span></span>
+            </td>
+            <td><strong>₹{{order.totalAmount | number:2}}</strong></td>
+            <td>
+              <span style="font-size: 0.78rem; font-weight: 800; padding: 4px 10px; border-radius: var(--radius-full);"
+                    ng-class="{
+                      'food-badge-avail available': order.orderStatus === 'COMPLETED' || order.orderStatus === 'READY_FOR_PICKUP',
+                      'food-badge-avail soldout': order.orderStatus === 'CANCELLED',
+                      'badge-info': order.orderStatus === 'PENDING' || order.orderStatus === 'PREPARING'
+                    }"
+                    style="background: #fff7ed; color: #ea580c;">
+                {{order.orderStatus}}
+              </span>
+            </td>
+            <td>
+              <button class="btn btn-outline btn-sm" ng-click="trackOrder(order.orderNumber)">
+                <i class="fa-solid fa-location-arrow"></i> Track
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div ng-if="recentOrders.length === 0" style="background: #fff; padding: 2rem; text-align: center; border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
+        <p style="color: var(--text-muted);">No orders placed yet.</p>
+      </div>
+    </div>
+
+    <!-- Quick Order / Popular Items Section -->
+    <div>
+      <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--secondary-color); margin-bottom: 1.25rem;">
+        Popular Food Items (Quick Add)
+      </h3>
+
+      <div class="food-grid">
+        <div class="food-card" ng-repeat="food in popularFoods">
+          <div class="food-card-img-wrap">
+            <img ng-src="{{food.imageUrl}}" alt="{{food.name}}" class="food-card-img">
+            <div class="food-badge-type" ng-class="food.foodType === 'VEG' ? 'veg' : 'non-veg'">
+              <span class="indicator-icon" ng-class="food.foodType === 'VEG' ? 'veg' : 'non-veg'"></span>
+              {{food.foodType === 'VEG' ? 'VEG' : 'NON-VEG'}}
+            </div>
+          </div>
+          <div class="food-card-body">
+            <h4 class="food-title" style="font-size: 1.05rem;">{{food.name}}</h4>
+            <div class="food-card-footer" style="margin-top: auto; padding-top: 0.5rem;">
+              <div class="food-price">₹{{food.price | number:2}}</div>
+              <button class="btn btn-primary btn-sm" ng-click="quickOrder(food)">
+                <i class="fa-solid fa-bolt"></i> Quick Order
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
