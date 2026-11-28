@@ -98,8 +98,12 @@
       $scope.profile = angular.copy(AuthService.getCurrentUser());
 
       $scope.saveProfile = function() {
-        AuthService.updateProfile($scope.profile).then(function() {
+        AuthService.updateProfile($scope.profile).then(function(updated) {
+          $scope.profile = angular.copy(updated);
           $rootScope.showToast('Profile updated successfully!', 'success');
+        }, function(err) {
+          var msg = (err.data && err.data.message) ? err.data.message : 'Failed to update profile';
+          $rootScope.showToast(msg, 'error');
         });
       };
     }])
@@ -180,7 +184,7 @@
       };
     }])
 
-    .controller('OrderTrackingController', ['$scope', '$routeParams', 'ApiService', function($scope, $routeParams, ApiService) {
+    .controller('OrderTrackingController', ['$scope', '$routeParams', '$interval', 'ApiService', function($scope, $routeParams, $interval, ApiService) {
       $scope.orderNumber = $routeParams.orderNumber;
       $scope.order = null;
       $scope.steps = [
@@ -191,8 +195,36 @@
         { key: 'COMPLETED', label: 'Completed', icon: 'award' }
       ];
 
-      ApiService.getOrderByNumber($scope.orderNumber).then(function(res) {
-        $scope.order = res.data.data;
+      function loadOrderStatus() {
+        if (!$scope.orderNumber) return;
+        ApiService.getOrderByNumber($scope.orderNumber).then(function(res) {
+          $scope.order = res.data.data;
+          // If the order reached a terminal state (COMPLETED or CANCELLED), stop polling
+          if ($scope.order && ($scope.order.orderStatus === 'COMPLETED' || $scope.order.orderStatus === 'CANCELLED')) {
+            stopPolling();
+          }
+        }, function(err) {
+          // If error occurs, do not crash UI
+        });
+      }
+
+      loadOrderStatus();
+
+      // Poll every 10 seconds for real-time status updates without duplicate timers
+      var pollingTimer = $interval(function() {
+        loadOrderStatus();
+      }, 10000);
+
+      function stopPolling() {
+        if (angular.isDefined(pollingTimer)) {
+          $interval.cancel(pollingTimer);
+          pollingTimer = undefined;
+        }
+      }
+
+      // Cleanup polling timer when controller scope is destroyed
+      $scope.$on('$destroy', function() {
+        stopPolling();
       });
 
       $scope.isStepCompleted = function(stepKey) {

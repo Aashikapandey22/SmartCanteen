@@ -96,6 +96,25 @@
         },
 
         updateProfile: function(profileData) {
+          if (!API_CONFIG.USE_MOCK) {
+            return $http.put(API_CONFIG.BASE_URL + '/students/profile', profileData)
+              .then(function(res) {
+                if (res.data && res.data.success && res.data.data) {
+                  var updated = res.data.data;
+                  if (currentUser) {
+                    currentUser.fullName = updated.fullName;
+                    currentUser.phone = updated.phone;
+                    currentUser.rollNumber = updated.rollNumber;
+                    currentUser.department = updated.department;
+                    currentUser.semester = updated.semester;
+                    setCurrentUser(currentUser);
+                  }
+                  return currentUser;
+                }
+                return currentUser;
+              });
+          }
+
           if (currentUser) {
             angular.extend(currentUser, profileData);
             setCurrentUser(currentUser);

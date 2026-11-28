@@ -1,10 +1,12 @@
 (function() {
   'use strict';
 
+  var runtimeConfig = window.APP_CONFIG || {};
+
   angular.module('smartCanteenApp')
     .constant('API_CONFIG', {
-      BASE_URL: 'http://localhost:8080/api',
-      USE_MOCK: true // Toggle to false when connecting to live Spring Boot backend
+      BASE_URL: runtimeConfig.API_BASE_URL || 'http://localhost:8080/api',
+      USE_MOCK: angular.isDefined(runtimeConfig.USE_MOCK) ? runtimeConfig.USE_MOCK : true
     })
     .factory('ApiService', ['$http', '$q', 'API_CONFIG', function($http, $q, API_CONFIG) {
       
@@ -383,6 +385,74 @@
           }
           var deferred = $q.defer();
           deferred.resolve({ data: { success: true, data: mockCategories } });
+          return deferred.promise;
+        },
+
+        // Backend Cart APIs
+        getCart: function() {
+          if (!API_CONFIG.USE_MOCK) {
+            return $http.get(API_CONFIG.BASE_URL + '/cart');
+          }
+          var deferred = $q.defer();
+          deferred.resolve({ data: { success: true, data: null } });
+          return deferred.promise;
+        },
+
+        addItemToCart: function(foodItemId, quantity) {
+          if (!API_CONFIG.USE_MOCK) {
+            return $http.post(API_CONFIG.BASE_URL + '/cart/items', {
+              foodItemId: foodItemId,
+              quantity: quantity || 1
+            });
+          }
+          var deferred = $q.defer();
+          deferred.resolve({ data: { success: true } });
+          return deferred.promise;
+        },
+
+        updateCartItemQuantity: function(foodItemId, quantity) {
+          if (!API_CONFIG.USE_MOCK) {
+            return $http.put(API_CONFIG.BASE_URL + '/cart/items/' + foodItemId + '?quantity=' + quantity);
+          }
+          var deferred = $q.defer();
+          deferred.resolve({ data: { success: true } });
+          return deferred.promise;
+        },
+
+        removeCartItem: function(foodItemId) {
+          if (!API_CONFIG.USE_MOCK) {
+            return $http.delete(API_CONFIG.BASE_URL + '/cart/items/' + foodItemId);
+          }
+          var deferred = $q.defer();
+          deferred.resolve({ data: { success: true } });
+          return deferred.promise;
+        },
+
+        clearBackendCart: function() {
+          if (!API_CONFIG.USE_MOCK) {
+            return $http.delete(API_CONFIG.BASE_URL + '/cart/clear');
+          }
+          var deferred = $q.defer();
+          deferred.resolve({ data: { success: true } });
+          return deferred.promise;
+        },
+
+        // Student Profile APIs
+        getStudentProfile: function() {
+          if (!API_CONFIG.USE_MOCK) {
+            return $http.get(API_CONFIG.BASE_URL + '/students/profile');
+          }
+          var deferred = $q.defer();
+          deferred.resolve({ data: { success: true } });
+          return deferred.promise;
+        },
+
+        updateStudentProfile: function(profileData) {
+          if (!API_CONFIG.USE_MOCK) {
+            return $http.put(API_CONFIG.BASE_URL + '/students/profile', profileData);
+          }
+          var deferred = $q.defer();
+          deferred.resolve({ data: { success: true, data: profileData } });
           return deferred.promise;
         },
 
