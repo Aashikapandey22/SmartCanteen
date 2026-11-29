@@ -41,9 +41,9 @@ backend/
 
 ---
 
-## 2. Render Deployment Guide (Web Service)
+## 2. Render Deployment Guide (Docker)
 
-The backend is configured for deployment as a Java Web Service on [Render](https://render.com/).
+The backend is configured for deployment as a Docker Web Service on [Render](https://render.com/).
 
 ### Step 1: Set Up MySQL Database
 Render does not offer native MySQL, so you can use any managed cloud MySQL service:
@@ -74,16 +74,9 @@ CREATE DATABASE smart_canteen_db;
 4. Configure the Web Service:
    - **Name:** `smartcanteen-backend`
    - **Region:** Choose the region closest to your MySQL database
-   - **Root Directory:** `backend`
-   - **Runtime:** `Java`
-   - **Build Command:**
-     ```bash
-     mvn clean package -DskipTests
-     ```
-   - **Start Command:**
-     ```bash
-     java -jar target/smart-canteen-backend-1.0.0.jar
-     ```
+   - **Language / Runtime:** `Docker`
+   - **Docker Context Directory:** `backend`
+   - **Dockerfile Path:** `backend/Dockerfile` (or `Dockerfile` if building from `backend` context)
    - **Health Check Path:** `/api/health`
 
 ---
@@ -93,11 +86,12 @@ Under the **Environment Variables** tab of your Render service, add the followin
 
 | Key | Example Value | Description |
 | :--- | :--- | :--- |
+| `PORT` | `10000` | Port Render routes traffic to (default is 10000) |
 | `SPRING_DATASOURCE_URL` | `jdbc:mysql://host:port/smart_canteen_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true` | Cloud MySQL Connection URL |
 | `SPRING_DATASOURCE_USERNAME` | `avnadmin` | MySQL Username |
 | `SPRING_DATASOURCE_PASSWORD` | `your_secret_password` | MySQL Password |
 | `JWT_SECRET` | `404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970` | 256-bit Hex JWT Key |
-| `APP_CORS_ALLOWED_ORIGINS` | `https://your-frontend-site.netlify.app,http://localhost:8000` | Netlify frontend URL & local origin |
+| `APP_CORS_ALLOWED_ORIGINS` | `https://smart-canteen12.netlify.app,http://localhost:8000` | Netlify frontend URL & local origin |
 | `SPRING_JPA_HIBERNATE_DDL_AUTO` | `update` | Auto-create/update tables |
 
 *Note: Render automatically injects the `PORT` environment variable, and `application.properties` reads `${PORT:8080}` dynamically.*

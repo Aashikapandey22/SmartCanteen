@@ -1,14 +1,15 @@
 services:
   - type: web
     name: smartcanteen-backend
-    env: java
+    runtime: docker
     region: oregon
     plan: free
-    rootDir: backend
-    buildCommand: "./mvnw clean package -DskipTests"
-    startCommand: "java -jar target/smart-canteen-backend-1.0.0.jar"
+    dockerContext: backend
+    dockerfilePath: backend/Dockerfile
     healthCheckPath: /api/health
     envVars:
+      - key: PORT
+        value: "10000"
       - key: SPRING_JPA_HIBERNATE_DDL_AUTO
         value: update
       - key: SPRING_DATASOURCE_URL
