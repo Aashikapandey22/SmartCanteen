@@ -10,6 +10,9 @@
       if (storedUser) {
         try {
           currentUser = JSON.parse(storedUser);
+          if (currentUser && currentUser.token) {
+            $http.defaults.headers.common['Authorization'] = 'Bearer ' + currentUser.token;
+          }
         } catch(e) {
           currentUser = null;
         }

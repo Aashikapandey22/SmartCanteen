@@ -1,11 +1,11 @@
 // Smart Canteen Frontend Runtime Environment Configuration
-// In production on Netlify, update API_BASE_URL to point to your deployed backend (e.g., https://smartcanteen-backend.onrender.com/api)
+// In production on Netlify, API_BASE_URL points to the live deployed Render backend
 window.APP_CONFIG = {
-  // If set, this overrides default API base URL
+  // Centralized backend API URL
   API_BASE_URL: (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
     ? 'http://localhost:8080/api'
-    : 'https://smartcanteen-backend.onrender.com/api',
+    : 'https://smartcanteen-teg3.onrender.com/api',
   
-  // Set to false when connecting to live Spring Boot backend
-  USE_MOCK: (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+  // Set to false to use real Spring Boot backend in production
+  USE_MOCK: false
 };
